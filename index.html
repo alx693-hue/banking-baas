@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<!-- 
+🏦 BANKING BAAS - SINGLE FILE IMPLEMENTATION
+Save this file as: banking-baas.html
+Open in any browser or deploy to GitHub Pages
+
+SETUP STEPS:
+1. Create GitHub account on iPad: github.com
+2. Create new repository named "banking-baas"
+3. Copy this entire file into a new file named "index.html"
+4. Go to Settings → Pages → Select "main" branch → Save
+5. Your app is live at: https://yourusername.github.io/banking-baas
+
+SUPABASE SETUP:
+1. Go to supabase.com on iPad
+2. Click "Start your project"
+3. Sign up with GitHub
+4. Create new project (name: banking-baas)
+5. Go to SQL Editor → Paste SQL from comments below
+6. Get your API keys from Settings → API
+
+FREE HOSTING:
+- Frontend: GitHub Pages (this file)
+- Backend: Supabase (database + auth + APIs)
+- File Storage: Supabase Storage
+- Email: Resend (free tier)
+- SMS: Twilio (free trial)
+
+DEVELOP ON IPAD:
+1. Open Safari → github.com
+2. Go to your repository
+3. Press . (dot key) to open VS Code in browser
+4. Edit files directly
+5. Commit changes
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking BaaS - Complete Banking Platform</title>
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- Apple PWA Icons -->
+    <link rel="apple-touch-icon" href="https://img.icons8.com/color/96/000000/bank-building.png">
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Header & Navigation */
+        .header {
+            background: white;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .logo i {
+            font-size: 2rem;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-link {
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            color: var(--primary);
+            background: rgba(37, 99, 235, 0.1);
+        }
+        
+        /* Main Container */
+        .container {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: white;
+            border-right: 1px solid var(--border);
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 80px;
+            height: calc(100vh - 80px);
+        }
+        
+        .user-info {
+            padding: 0 1.5rem 2rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+        
+        .user-avatar {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .user-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+        
+        .user-email {
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+        
+        .menu {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0 0.5rem;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1rem;
+            margin: 0.25rem 0.5rem;
+            border-radius: 8px;
+            color: var(--gray);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background: rgba(37, 99, 235, 0.1);
+            color: var(--primary);
+        }
+        
+        .menu-item i {
+            width: 20px;
+            text-align: center;
+        }
+        
+        .badge {
+            background: var(--danger);
+            color: white;
+            font-size: 0.75rem;
+            padding: 0.125rem 0.5rem;
+            border-radius: 12px;
+            margin-left: auto;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .page-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--dark);
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card.success { border-color: var(--success); }
+        .stat-card.warning { border-color: var(--warning); }
+        .stat-card.danger { border-color: var(--danger); }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .stat-change.positive { color: var(--success); }
+        .stat-change.negative { color: var(--danger); }
+        
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        
+        /* Transactions */
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+        
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 1rem;
+            font-size: 1.25rem;
+        }
+        
+        .transaction-icon.income { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+        .transaction-icon.expense { background: rgba(239, 68, 68, 0.1); color: var(--danger); }
+        
+        .transaction-details {
+            flex: 1;
+        }
+        
+        .transaction-name {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .transaction-date {
+            color: var(--gray);
+            font-size: 0.875rem;
+        }
+        
+        .transaction-amount {
+            font-weight: 600;
+            font-size: 1.125rem;
+        }
+        
+        /* Forms */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: 44px; /* Apple touch target */
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--dark);
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+        
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: var(--gray);
+            font-weight: 500;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .tab.active {
+            color: var(--primary);
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--primary);
+        }
+        
+        /* Loader */
+        .loader {
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 2rem auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--dark);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            z-index: 1000;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                display: none;
+            }
+            
+            .mobile-nav {
+                display: flex;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: white;
+                border-top: 1px solid var(--border);
+                padding: 0.5rem;
+                z-index: 100;
+            }
+            
+            .mobile-nav-item {
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 0.5rem;
+                color: var(--gray);
+                text-decoration: none;
+                font-size: 0.75rem;
+                gap: 0.25rem;
+            }
+            
+            .mobile-nav-item.active {
+                color: var(--primary);
+            }
+            
+            .main-content {
+                padding: 1rem;
+                padding-bottom: 70px; /* Space for mobile nav */
+            }
+        }
+        
+        @media (min-width: 1025px) {
+            .mobile-nav {
+                display: none;
+            }
+        }
+        
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --dark: #f9fafb;
+                --light: #111827;
+                --border: #374151;
+                --gray: #9ca3af;
+            }
+            
+            body {
+                background: var(--light);
+                color: var(--dark);
+            }
+            
+            .header, .sidebar, .stat-card, .card {
+                background: #1f2937;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <i class="fas fa-university"></i>
+            <span>Banking BaaS</span>
+        </div>
+        
+        <div class="nav-links">
+            <a href="#" class="nav-link active" onclick="showPage('dashboard')">Dashboard</a>
+            <a href="#" class="nav-link" onclick="showPage('accounts')">Accounts</a>
+            <a href="#" class="nav-link" onclick="showPage('transfer')">Transfer</a>
+            <a href="#" class="nav-link" onclick="showPage('settings')">Settings</a>
+        </div>
+        
+        <div>
+            <button class="btn btn-primary" onclick="showLoginModal()">
+                <i class="fas fa-sign-in-alt"></i>
+                Login
+            </button>
+        </div>
+    </header>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div class="user-name" id="userName">Guest User</div>
+                <div class="user-email" id="userEmail">guest@example.com</div>
+            </div>
+            
+            <nav class="menu">
+                <a href="#" class="menu-item active" onclick="showPage('dashboard')">
+                    <i class="fas fa-chart-line"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('accounts')">
+                    <i class="fas fa-wallet"></i>
+                    Accounts
+                    <span class="badge" id="accountsBadge">3</span>
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('transactions')">
+                    <i class="fas fa-exchange-alt"></i>
+                    Transactions
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('transfer')">
+                    <i class="fas fa-paper-plane"></i>
+                    Transfer Money
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('cards')">
+                    <i class="fas fa-credit-card"></i>
+                    Cards
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('invest')">
+                    <i class="fas fa-chart-bar"></i>
+                    Investments
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('loans')">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    Loans
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('security')">
+                    <i class="fas fa-shield-alt"></i>
+                    Security
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('support')">
+                    <i class="fas fa-headset"></i>
+                    Support
+                </a>
+                <a href="#" class="menu-item" onclick="showPage('settings')">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </a>
+            </nav>
+            
+            <div style="padding: 1.5rem; border-top: 1px solid var(--border);">
+                <button class="btn btn-primary" style="width: 100%;" onclick="handleBiometricAuth()">
+                    <i class="fas fa-fingerprint"></i>
+                    Biometric Login
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page active">
+                <h1 class="page-title">Dashboard</h1>
+                
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Balance</div>
+                        <div class="stat-value" id="totalBalance">$12,458.90</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            12.5% this month
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card success">
+                        <div class="stat-label">Monthly Income</div>
+                        <div class="stat-value" id="monthlyIncome">$4,250.00</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            8.2% from last month
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card warning">
+                        <div class="stat-label">Monthly Expenses</div>
+                        <div class="stat-value" id="monthlyExpenses">$2,150.75</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i>
+                            3.1% from last month
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card danger">
+                        <div class="stat-label">Credit Score</div>
+                        <div class="stat-value" id="creditScore">785</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            15 points
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Quick Actions</h2>
+                    </div>
+                    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                        <button class="btn btn-primary" onclick="showModal('transferModal')">
+                            <i class="fas fa-paper-plane"></i>
+                            Send Money
+                        </button>
+                        <button class="btn btn-success" onclick="showModal('depositModal')">
+                            <i class="fas fa-plus-circle"></i>
+                            Deposit
+                        </button>
+                        <button class="btn btn-outline" onclick="showPage('cards')">
+                            <i class="fas fa-credit-card"></i>
+                            View Cards
+                        </button>
+                        <button class="btn btn-outline" onclick="handleBiometricAuth()">
+                            <i class="fas fa-fingerprint"></i>
+                            Biometric Setup
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Recent Transactions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Transactions</h2>
+                        <button class="btn btn-outline" onclick="showPage('transactions')">
+                            View All
+                        </button>
+                    </div>
+                    <div class="transaction-list" id="recentTransactions">
+                        <!-- Transactions will be loaded here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Accounts Page -->
+            <div id="accountsPage" class="page" style="display: none;">
+                <h1 class="page-title">Accounts</h1>
+                <div class="cards-grid" id="accountsGrid">
+                    <!-- Accounts will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- More pages will be loaded dynamically -->
+        </main>
+    </div>
+    
+    <!-- Mobile Navigation -->
+    <nav class="mobile-nav">
+        <a href="#" class="mobile-nav-item active" onclick="showPage('dashboard')">
+            <i class="fas fa-home"></i>
+            Home
+        </a>
+        <a href="#" class="mobile-nav-item" onclick="showPage('accounts')">
+            <i class="fas fa-wallet"></i>
+            Accounts
+        </a>
+        <a href="#" class="mobile-nav-item" onclick="showModal('transferModal')">
+            <i class="fas fa-exchange-alt"></i>
+            Transfer
+        </a>
+        <a href="#" class="mobile-nav-item" onclick="showPage('cards')">
+            <i class="fas fa-credit-card"></i>
+            Cards
+        </a>
+        <a href="#" class="mobile-nav-item" onclick="showPage('settings')">
+            <i class="fas fa-cog"></i>
+            Settings
+        </a>
+    </nav>
+    
+    <!-- Modals -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem;">Login to Banking BaaS</h2>
+            
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" id="loginEmail" class="form-input" placeholder="your@email.com">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" id="loginPassword" class="form-input" placeholder="••••••••">
+            </div>
+            
+            <div class="form-group">
+                <button class="btn btn-primary" style="width: 100%;" onclick="login()">
+                    Login
+                </button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+                <button class="btn btn-outline" onclick="showModal('registerModal')">
+                    Create Account
+                </button>
+                <button class="btn btn-outline" onclick="handleBiometricAuth()">
+                    <i class="fas fa-fingerprint"></i>
+                    Biometric Login
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Transfer Modal -->
+    <div id="transferModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem;">Transfer Money</h2>
+            
+            <div class="form-group">
+                <label class="form-label">From Account</label>
+                <select id="fromAccount" class="form-input">
+                    <option>Loading accounts...</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">To Account (IBAN)</label>
+                <input type="text" id="toIban" class="form-input" placeholder="DE89 3704 0044 0532 0130 00">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Amount</label>
+                <input type="number" id="transferAmount" class="form-input" placeholder="0.00">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <input type="text" id="transferDescription" class="form-input" placeholder="Payment for services">
+            </div>
+            
+            <div class="form-group">
+                <button class="btn btn-primary" style="width: 100%;" onclick="processTransfer()">
+                    Send Transfer
+                </button>
+            </div>
+            
+            <div style="text-align: center;">
+                <button class="btn btn-outline" onclick="hideModal('transferModal')">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage">Operation successful!</span>
+    </div>
+    
+    <!-- JavaScript Application -->
+    <script>
+        // ============================================
+        // BANKING BAAS - COMPLETE APPLICATION
+        // ============================================
+        
+        // Configuration
+        const CONFIG = {
+            supabaseUrl: '', // You'll get this from Supabase
+            supabaseKey: '', // You'll get this from Supabase
+            apiUrl: 'https://your-api.railway.app', // Optional: for custom backend
+            appName: 'Banking BaaS',
+            version: '1.0.0'
+        };
+        
+        // State Management
+        let currentUser = null;
+        let accounts = [];
+        let transactions = [];
+        let supabaseClient = null;
+        
+        // Initialize Application
+        document.addEventListener('DOMContentLoaded', async () => {
+            console.log('🏦 Banking BaaS Initializing...');
+            
+            // Check if Supabase is configured
+            const supabaseConfig = localStorage.getItem('supabase_config');
+            if (supabaseConfig) {
+                const config = JSON.parse(supabaseConfig);
+                CONFIG.supabaseUrl = config.url;
+                CONFIG.supabaseKey = config.key;
+                initializeSupabase();
+            }
+            
+            // Check authentication
+            await checkAuth();
+            
+            // Load initial data
+            await loadInitialData();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Show welcome message
+            showToast('Welcome to Banking BaaS!', 'success');
+        });
+        
+        // ============================================
+        // SUPABASE SETUP & CONFIGURATION
+        // ============================================
+        
+        function initializeSupabase() {
+            if (!CONFIG.supabaseUrl || !CONFIG.supabaseKey) {
+                console.warn('Supabase not configured. Please set your credentials.');
+                return;
+            }
+            
+            // Load Supabase client
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+            script.onload = () => {
+                supabaseClient = window.supabase.createClient(
+                    CONFIG.supabaseUrl,
+                    CONFIG.supabaseKey
+                );
+                console.log('✅ Supabase initialized');
+                loadInitialData();
+            };
+            document.head.appendChild(script);
+        }
+        
+        function showSupabaseSetup() {
+            const modalContent = `
+                <div class="modal-content">
+                    <h2 style="margin-bottom: 1.5rem;">Setup Supabase Database</h2>
+                    <p style="margin-bottom: 1.5rem; color: var(--gray);">
+                        Follow these steps to setup your banking database:
+                    </p>
+                    
+                    <div style="background: #f3f4f6; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                        <h3 style="margin-bottom: 0.5rem;">Step 1: Create Supabase Account</h3>
+                        <p>Go to <a href="https://supabase.com" target="_blank">supabase.com</a> and sign up with GitHub.</p>
+                    </div>
+                    
+                    <div style="background: #f3f4f6; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                        <h3 style="margin-bottom: 0.5rem;">Step 2: Create New Project</h3>
+                        <p>Click "New Project", name it "banking-baas", choose a password, and select region.</p>
+                    </div>
+                    
+                    <div style="background: #f3f4f6; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                        <h3 style="margin-bottom: 0.5rem;">Step 3: Run SQL Setup</h3>
+                        <p>Go to SQL Editor and paste this SQL:</p>
+                        <pre style="background: white; padding: 1rem; border-radius: 4px; overflow: auto; font-size: 0.875rem;">
+${getDatabaseSQL()}
+                        </pre>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Supabase URL</label>
+                        <input type="text" id="supabaseUrl" class="form-input" placeholder="https://your-project.supabase.co">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Supabase Anon Key</label>
+                        <input type="text" id="supabaseKey" class="form-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+                    </div>
+                    
+                    <div class="form-group">
+                        <button class="btn btn-primary" style="width: 100%;" onclick="saveSupabaseConfig()">
+                            Save Configuration
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = modalContent;
+            document.body.appendChild(modal);
+            
+            // Close on background click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+        }
+        
+        function getDatabaseSQL() {
+            return `-- Banking BaaS Database Schema
+-- Run this in Supabase SQL Editor
+
+-- Enable UUID extension
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- Users table (extends Supabase auth.users)
+CREATE TABLE users (
+    id UUID REFERENCES auth.users ON DELETE CASCADE PRIMARY KEY,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    full_name VARCHAR(255),
+    phone VARCHAR(20),
+    date_of_birth DATE,
+    address JSONB,
+    kyc_status VARCHAR(20) DEFAULT 'pending',
+    account_status VARCHAR(20) DEFAULT 'active',
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Accounts table
+CREATE TABLE accounts (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    account_number VARCHAR(34) UNIQUE NOT NULL,
+    account_type VARCHAR(20) DEFAULT 'checking',
+    currency VARCHAR(3) DEFAULT 'USD',
+    balance DECIMAL(15,2) DEFAULT 0.00,
+    available_balance DECIMAL(15,2) DEFAULT 0.00,
+    status VARCHAR(20) DEFAULT 'active',
+    iban VARCHAR(34),
+    bic VARCHAR(11),
+    interest_rate DECIMAL(5,2) DEFAULT 0.00,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Transactions table
+CREATE TABLE transactions (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    from_account_id UUID REFERENCES accounts(id),
+    to_account_id UUID REFERENCES accounts(id),
+    amount DECIMAL(15,2) NOT NULL,
+    currency VARCHAR(3) DEFAULT 'USD',
+    type VARCHAR(20) NOT NULL,
+    status VARCHAR(20) DEFAULT 'pending',
+    description TEXT,
+    reference VARCHAR(50) UNIQUE,
+    metadata JSONB,
+    created_at TIMESTAMP DEFAULT NOW(),
+    completed_at TIMESTAMP
+);
+
+-- Cards table
+CREATE TABLE cards (
+    id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+    user_id UUID REFERENCES users(id) ON DELETE CASCADE,
+    account_id UUID REFERENCES accounts(id),
+    card_number_hash VARCHAR(255),
+    last_four VARCHAR(4) NOT NULL,
+    expiry_month VARCHAR(2) NOT NULL,
+    expiry_year VARCHAR(4) NOT NULL,
+    type VARCHAR(10) DEFAULT 'debit',
+    status VARCHAR(20) DEFAULT 'active',
+    daily_limit DECIMAL(10,2) DEFAULT 1000.00,
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Enable Row Level Security
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE accounts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE transactions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE cards ENABLE ROW LEVEL SECURITY;
+
+-- Create policies
+CREATE POLICY "Users can view own data" ON users
+    FOR SELECT USING (auth.uid() = id);
+
+CREATE POLICY "Users can update own data" ON users
+    FOR UPDATE USING (auth.uid() = id);
+
+CREATE POLICY "Users can view own accounts" ON accounts
+    FOR SELECT USING (auth.uid() = user_id);
+
+CREATE POLICY "Users can view own transactions" ON transactions
+    FOR SELECT USING (
+        auth.uid() IN (
+            SELECT user_id FROM accounts 
+            WHERE id = transactions.from_account_id 
+            OR id = transactions.to_account_id
+        )
+    );
+
+-- Create function to generate IBAN
+CREATE OR REPLACE FUNCTION generate_iban(country_code VARCHAR(2))
+RETURNS VARCHAR(34) AS $$
+DECLARE
+    bank_code VARCHAR(8) := '37040044';
+    account_number VARCHAR(10);
+    checksum INTEGER;
+    iban VARCHAR(34);
+BEGIN
+    -- Generate random account number
+    account_number := LPAD(FLOOR(RANDOM() * 10000000000)::TEXT, 10, '0');
+    
+    -- Calculate checksum (simplified)
+    checksum := 98 - MOD(
+        CAST(bank_code || account_number || '131400' AS NUMERIC),
+        97
+    );
+    
+    iban := country_code || LPAD(checksum::TEXT, 2, '0') || bank_code || account_number;
+    
+    RETURN iban;
+END;
+$$ LANGUAGE plpgsql;
+
+-- Insert sample data
+INSERT INTO users (id, email, full_name, kyc_status) 
+VALUES (
+    '00000000-0000-0000-0000-000000000000',
+    'demo@bankingbaas.com',
+    'Demo User',
+    'verified'
+);
+
+INSERT INTO accounts (user_id, account_number, balance, iban)
+VALUES (
+    '00000000-0000-0000-0000-000000000000',
+    'BA1234567890',
+    12500.00,
+    generate_iban('DE')
+);`;
+        }
+        
+        function saveSupabaseConfig() {
+            const url = document.getElementById('supabaseUrl').value;
+            const key = document.getElementById('supabaseKey').value;
+            
+            if (!url || !key) {
+                showToast('Please enter both URL and Key', 'error');
+                return;
+            }
+            
+            CONFIG.supabaseUrl = url;
+            CONFIG.supabaseKey = key;
+            
+            localStorage.setItem('supabase_config', JSON.stringify({
+                url: url,
+                key: key
+            }));
+            
+            initializeSupabase();
+            showToast('Supabase configuration saved!', 'success');
+            
+            // Close modal
+            document.querySelector('.modal.active').remove();
+        }
+        
+        // ============================================
+        // AUTHENTICATION
+        // ============================================
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('banking_token');
+            const userData = localStorage.getItem('banking_user');
+            
+            if (token && userData) {
+                currentUser = JSON.parse(userData);
+                updateUserUI();
+                return true;
+            }
+            
+            // Check for demo mode
+            if (localStorage.getItem('demo_mode') === 'true') {
+                enableDemoMode();
+                return true;
+            }
+            
+            return false;
+        }
+        
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (!email || !password) {
+                showToast('Please enter email and password', 'error');
+                return;
+            }
+            
+            // Demo login (replace with Supabase auth)
+            if (email === 'demo@bankingbaas.com' && password === 'demo123') {
+                currentUser = {
+                    id: 'demo-user',
+                    email: email,
+                    full_name: 'Demo User',
+                    kyc_status: 'verified'
+                };
+                
+                localStorage.setItem('banking_user', JSON.stringify(currentUser));
+                localStorage.setItem('banking_token', 'demo-token');
+                localStorage.setItem('demo_mode', 'true');
+                
+                updateUserUI();
+                hideModal('loginModal');
+                loadInitialData();
+                showToast('Logged in successfully!', 'success');
+                return;
+            }
+            
+            // Supabase authentication
+            if (supabaseClient) {
+                try {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+                    
+                    if (error) throw error;
+                    
+                    currentUser = data.user;
+                    localStorage.setItem('banking_token', data.session.access_token);
+                    localStorage.setItem('banking_user', JSON.stringify(currentUser));
+                    
+                    updateUserUI();
+                    hideModal('loginModal');
+                    loadInitialData();
+                    showToast('Logged in successfully!', 'success');
+                } catch (error) {
+                    showToast('Login failed: ' + error.message, 'error');
+                }
+            } else {
+                showToast('Database not configured. Using demo mode.', 'warning');
+                enableDemoMode();
+            }
+        }
+        
+        function enableDemoMode() {
+            currentUser = {
+                id: 'demo-user',
+                email: 'demo@bankingbaas.com',
+                full_name: 'Demo User',
+                kyc_status: 'verified'
+            };
+            
+            accounts = [
+                {
+                    id: 'acc1',
+                    account_number: 'BA1234567890',
+                    account_type: 'checking',
+                    currency: 'USD',
+                    balance: 12458.90,
+                    available_balance: 12458.90,
+                    iban: 'DE89370400440532013000',
+                    bic: 'COBADEFFXXX'
+                },
+                {
+                    id: 'acc2',
+                    account_number: 'SA9876543210',
+                    account_type: 'savings',
+                    currency: 'EUR',
+                    balance: 5500.00,
+                    available_balance: 5500.00,
+                    iban: 'DE89370400440532013001',
+                    bic: 'COBADEFFXXX'
+                }
+            ];
+            
+            transactions = [
+                {
+                    id: 'tx1',
+                    from_account: 'External',
+                    to_account: 'BA1234567890',
+                    amount: 2500.00,
+                    type: 'deposit',
+                    description: 'Salary Deposit',
+                    date: '2024-01-15',
+                    status: 'completed'
+                },
+                {
+                    id: 'tx2',
+                    from_account: 'BA1234567890',
+                    to_account: 'External',
+                    amount: -150.75,
+                    type: 'payment',
+                    description: 'Netflix Subscription',
+                    date: '2024-01-14',
+                    status: 'completed'
+                },
+                {
+                    id: 'tx3',
+                    from_account: 'BA1234567890',
+                    to_account: 'External',
+                    amount: -89.99,
+                    type: 'payment',
+                    description: 'Amazon Purchase',
+                    date: '2024-01-13',
+                    status: 'completed'
+                }
+            ];
+            
+            updateUserUI();
+            renderDashboard();
+            showToast('Demo mode activated', 'info');
+        }
+        
+        async function handleBiometricAuth() {
+            if (!('credentials' in navigator)) {
+                showToast('Biometric authentication not available', 'warning');
+                return;
+            }
+            
+            try {
+                const credential = await navigator.credentials.get({
+                    publicKey: {
+                        challenge: new Uint8Array(32),
+                        rpId: window.location.hostname,
+                        userVerification: 'required'
+                    }
+                });
+                
+                if (credential) {
+                    // In a real app, send credential to server for verification
+                    showToast('Biometric authentication successful!', 'success');
+                    
+                    // For demo, just log in
+                    if (!currentUser) {
+                        enableDemoMode();
+                    }
+                }
+            } catch (error) {
+                showToast('Biometric authentication failed', 'error');
+                console.error('Biometric error:', error);
+            }
+        }
+        
+        // ============================================
+        // DATA MANAGEMENT
+        // ============================================
+        
+        async function loadInitialData() {
+            showLoader();
+            
+            if (currentUser) {
+                if (localStorage.getItem('demo_mode') === 'true') {
+                    // Demo data already loaded
+                    renderDashboard();
+                } else if (supabaseClient) {
+                    // Load from Supabase
+                    await loadAccounts();
+                    await loadTransactions();
+                    renderDashboard();
+                }
+            }
+            
+            hideLoader();
+        }
+        
+        async function loadAccounts() {
+            if (!supabaseClient || !currentUser) return;
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('accounts')
+                    .select('*')
+                    .eq('user_id', currentUser.id);
+                
+                if (error) throw error;
+                
+                accounts = data || [];
+                updateAccountsBadge();
+            } catch (error) {
+                console.error('Error loading accounts:', error);
+                showToast('Failed to load accounts', 'error');
+            }
+        }
+        
+        async function loadTransactions() {
+            if (!supabaseClient || !currentUser) return;
+            
+            try {
+                const { data, error } = await supabaseClient
+                    .from('transactions')
+                    .select('*')
+                    .order('created_at', { ascending: false })
+                    .limit(10);
+                
+                if (error) throw error;
+                
+                transactions = data || [];
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+            }
+        }
+        
+        // ============================================
+        // UI UPDATES
+        // ============================================
+        
+        function updateUserUI() {
+            if (currentUser) {
+                const initial = currentUser.full_name ? currentUser.full_name.charAt(0) : 'U';
+                document.getElementById('userAvatar').textContent = initial;
+                document.getElementById('userName').textContent = currentUser.full_name || 'User';
+                document.getElementById('userEmail').textContent = currentUser.email;
+                
+                // Hide login button
+                document.querySelector('.header button').style.display = 'none';
+            }
+        }
+        
+        function updateAccountsBadge() {
+            document.getElementById('accountsBadge').textContent = accounts.length;
+        }
+        
+        function renderDashboard() {
+            // Update total balance
+            const totalBalance = accounts.reduce((sum, acc) => sum + (acc.balance || 0), 0);
+            document.getElementById('totalBalance').textContent = 
+                '$' + totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2 });
+            
+            // Render recent transactions
+            const container = document.getElementById('recentTransactions');
+            if (transactions.length > 0) {
+                container.innerHTML = transactions.map(tx => `
+                    <div class="transaction-item">
+                        <div class="transaction-icon ${tx.amount > 0 ? 'income' : 'expense'}">
+                            <i class="fas ${tx.amount > 0 ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
+                        </div>
+                        <div class="transaction-details">
+                            <div class="transaction-name">${tx.description}</div>
+                            <div class="transaction-date">${new Date(tx.date || tx.created_at).toLocaleDateString()}</div>
+                        </div>
+                        <div class="transaction-amount" style="color: ${tx.amount > 0 ? 'var(--success)' : 'var(--danger)'}">
+                            ${tx.amount > 0 ? '+' : ''}$${Math.abs(tx.amount).toFixed(2)}
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<p style="text-align: center; color: var(--gray); padding: 2rem;">No transactions yet</p>';
+            }
+        }
+        
+        // ============================================
+        // PAGE NAVIGATION
+        // ============================================
+        
+        function showPage(pageId) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.style.display = 'none';
+                page.classList.remove('active');
+            });
+            
+            // Show selected page
+            const page = document.getElementById(pageId + 'Page');
+            if (page) {
+                page.style.display = 'block';
+                page.classList.add('active');
+                
+                // Update active nav
+                document.querySelectorAll('.nav-link, .menu-item, .mobile-nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                
+                // Update URL hash
+                window.location.hash = pageId;
+            }
+        }
+        
+        function showModal(modalId) {
+            if (!currentUser && modalId !== 'loginModal') {
+                showLoginModal();
+                return;
+            }
+            
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+        
+        function hideModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+            }
+        }
+        
+        function showLoginModal() {
+            showModal('loginModal');
+        }
+        
+        // ============================================
+        // BANKING OPERATIONS
+        // ============================================
+        
+        async function processTransfer() {
+            const fromAccount = document.getElementById('fromAccount').value;
+            const toIban = document.getElementById('toIban').value;
+            const amount = parseFloat(document.getElementById('transferAmount').value);
+            const description = document.getElementById('transferDescription').value;
+            
+            // Validation
+            if (!fromAccount || !toIban || !amount || amount <= 0) {
+                showToast('Please fill all fields with valid data', 'error');
+                return;
+            }
+            
+            const selectedAccount = accounts.find(acc => acc.id === fromAccount);
+            if (!selectedAccount) {
+                showToast('Invalid account selected', 'error');
+                return;
+            }
+            
+            if (amount > selectedAccount.available_balance) {
+                showToast('Insufficient funds', 'error');
+                return;
+            }
+            
+            // Validate IBAN format (simplified)
+            if (!toIban.match(/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/)) {
+                showToast('Invalid IBAN format', 'error');
+                return;
+            }
+            
+            showLoader();
+            
+            // Create transaction
+            const transaction = {
+                id: 'tx_' + Date.now(),
+                from_account_id: fromAccount,
+                to_iban: toIban,
+                amount: -amount,
+                type: 'transfer',
+                description: description || 'Bank Transfer',
+                status: 'pending',
+                date: new Date().toISOString()
+            };
+            
+            // Add to transactions
+            transactions.unshift(transaction);
+            
+            // Update account balance (in demo mode)
+            if (localStorage.getItem('demo_mode') === 'true') {
+                const account = accounts.find(acc => acc.id === fromAccount);
+                if (account) {
+                    account.balance -= amount;
+                    account.available_balance -= amount;
+                }
+                
+                // Add notification for receiver (in real app, this would be on server)
+                setTimeout(() => {
+                    showToast(`Transfer of $${amount.toFixed(2)} completed successfully!`, 'success');
+                    
+                    // Simulate receiving account notification
+                    if (Math.random() > 0.5) {
+                        showToast(`Money received in account ${toIban}`, 'info');
+                    }
+                }, 1000);
+            } else if (supabaseClient) {
+                // Save to Supabase
+                try {
+                    const { data, error } = await supabaseClient
+                        .from('transactions')
+                        .insert([{
+                            from_account_id: fromAccount,
+                            amount: amount,
+                            type: 'transfer',
+                            description: description,
+                            status: 'completed',
+                            metadata: { to_iban: toIban }
+                        }]);
+                    
+                    if (error) throw error;
+                    
+                    showToast('Transfer completed successfully!', 'success');
+                } catch (error) {
+                    showToast('Transfer failed: ' + error.message, 'error');
+                }
+            }
+            
+            hideLoader();
+            hideModal('transferModal');
+            
+            // Update UI
+            renderDashboard();
+            
+            // Clear form
+            document.getElementById('transferAmount').value = '';
+            document.getElementById('transferDescription').value = '';
+        }
+        
+        // ============================================
+        // UTILITY FUNCTIONS
+        // ============================================
+        
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            const messageEl = document.getElementById('toastMessage');
+            
+            // Set icon based on type
+            let icon = 'fa-info-circle';
+            if (type === 'success') icon = 'fa-check-circle';
+            if (type === 'error') icon = 'fa-exclamation-circle';
+            if (type === 'warning') icon = 'fa-exclamation-triangle';
+            
+            toast.querySelector('i').className = `fas ${icon}`;
+            messageEl.textContent = message;
+            
+            // Show toast
+            toast.classList.add('show');
+            
+            // Auto hide
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        function showLoader() {
+            // Create loader if not exists
+            if (!document.getElementById('loader')) {
+                const loader = document.createElement('div');
+                loader.id = 'loader';
+                loader.className = 'loader';
+                document.getElementById('mainContent').appendChild(loader);
+            }
+        }
+        
+        function hideLoader() {
+            const loader = document.getElementById('loader');
+            if (loader) {
+                loader.remove();
+            }
+        }
+        
+        function setupEventListeners() {
+            // Close modals on background click
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            });
+            
+            // Handle hash changes
+            window.addEventListener('hashchange', () => {
+                const page = window.location.hash.substring(1) || 'dashboard';
+                showPage(page);
+            });
+            
+            // Initialize from hash
+            const initialPage = window.location.hash.substring(1) || 'dashboard';
+            showPage(initialPage);
+            
+            // Setup account dropdown for transfers
+            if (accounts.length > 0) {
+                const select = document.getElementById('fromAccount');
+                select.innerHTML = accounts.map(acc => `
+                    <option value="${acc.id}">
+                        ${acc.account_number} - $${acc.balance.toFixed(2)} ${acc.currency}
+                    </option>
+                `).join('');
+            }
+        }
+        
+        // ============================================
+        // IPAD SPECIFIC FUNCTIONS
+        // ============================================
+        
+        function setupForIPad() {
+            // Check if on iPad
+            const isIPad = /iPad|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
+            
+            if (isIPad) {
+                console.log('Running on iPad - optimizing...');
+                
+                // Add touch feedback
+                document.querySelectorAll('.btn, .menu-item, .nav-link').forEach(btn => {
+                    btn.style.cursor = 'pointer';
+                    btn.addEventListener('touchstart', function() {
+                        this.style.opacity = '0.8';
+                    });
+                    btn.addEventListener('touchend', function() {
+                        this.style.opacity = '1';
+                    });
+                });
+                
+                // Prevent zoom on input focus
+                document.querySelectorAll('input, select, textarea').forEach(input => {
+                    input.addEventListener('focus', () => {
+                        document.body.style.zoom = '100%';
+                    });
+                });
+                
+                // Add iOS specific styles
+                const style = document.createElement('style');
+                style.textContent = `
+                    /* iOS specific optimizations */
+                    input, select, textarea {
+                        font-size: 16px !important; /* Prevents iOS zoom */
+                    }
+                    
+                    /* Better touch targets for iOS */
+                    .btn, .menu-item, .nav-link {
+                        min-height: 44px;
+                        min-width: 44px;
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+        
+        // Initialize iPad optimizations
+        setupForIPad();
+        
+        // ============================================
+        // DEPLOYMENT HELPERS
+        // ============================================
+        
+        function showDeploymentHelp() {
+            const help = `
+                <div class="modal-content">
+                    <h2>Deployment Instructions</h2>
+                    
+                    <h3>For GitHub Pages:</h3>
+                    <ol>
+                        <li>Save this file as "index.html"</li>
+                        <li>Create GitHub repository</li>
+                        <li>Upload index.html to repository</li>
+                        <li>Go to Settings → Pages</li>
+                        <li>Select "main" branch and root folder</li>
+                        <li>Save - your site will be at: https://username.github.io/repository</li>
+                    </ol>
+                    
+                    <h3>For Supabase Setup:</h3>
+                    <ol>
+                        <li>Go to supabase.com and sign up</li>
+                        <li>Create new project named "banking-baas"</li>
+                        <li>Go to SQL Editor</li>
+                        <li>Paste the SQL from the setup modal</li>
+                        <li>Run the SQL</li>
+                        <li>Go to Settings → API</li>
+                        <li>Copy URL and anon key</li>
+                        <li>Paste them in the setup modal</li>
+                    </ol>
+                    
+                    <button class="btn btn-primary" onclick="hideModal('helpModal')">Got it!</button>
+                </div>
+            `;
+            
+            const modal = document.createElement('div');
+            modal.id = 'helpModal';
+            modal.className = 'modal active';
+            modal.innerHTML = help;
+            document.body.appendChild(modal);
+        }
+        
+        // ============================================
+        // EXPORT/IMPORT DATA
+        // ============================================
+        
+        function exportData() {
+            const data = {
+                user: currentUser,
+                accounts: accounts,
+                transactions: transactions,
+                exported_at: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `banking-data-${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showToast('Data exported successfully!', 'success');
+        }
+        
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.user && data.accounts) {
+                        // For demo purposes, just show success
+                        showToast('Data imported successfully!', 'success');
+                        
+                        // In a real app, you would validate and save this data
+                        console.log('Imported data:', data);
+                    } else {
+                        showToast('Invalid data format', 'error');
+                    }
+                } catch (error) {
+                    showToast('Error parsing file', 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+        
+        // ============================================
+        // INITIALIZATION COMPLETE
+        // ============================================
+        
+        console.log('✅ Banking BaaS Ready!');
+        console.log('📱 Running on:', navigator.userAgent);
+        
+        // Check if Supabase needs setup
+        setTimeout(() => {
+            if (!localStorage.getItem('supabase_config') && !localStorage.getItem('demo_mode')) {
+                showSupabaseSetup();
+            }
+        }, 1000);
+        
+        // Make functions globally available
+        window.showPage = showPage;
+        window.showModal = showModal;
+        window.hideModal = hideModal;
+        window.showLoginModal = showLoginModal;
+        window.login = login;
+        window.handleBiometricAuth = handleBiometricAuth;
+        window.processTransfer = processTransfer;
+        window.showDeploymentHelp = showDeploymentHelp;
+        window.exportData = exportData;
+        window.importData = importData;
+    </script>
+</body>
+</html>
